@@ -55,6 +55,7 @@ class nnUNetTrainerV2_Loss_FL_and_CE_checkpoints(nnUNetTrainerV2):
                          deterministic, fp16)
         self.loss = FL_and_CE_loss(alpha=0.5)
         self.save_latest_only = False
+        self.max_num_epochs = 100
 
 
 class nnUNetTrainerV2_Loss_FL_and_CE_checkpoints2(nnUNetTrainerV2_Loss_FL_and_CE_checkpoints):

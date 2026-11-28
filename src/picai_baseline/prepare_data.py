@@ -167,43 +167,34 @@ def prepare_data(
 
 
 if __name__ == "__main__":
-    # parse command line arguments
     parser = argparse.ArgumentParser()
-    parser.add_argument("--workdir", type=str, default=os.environ.get("workdir", "/workdir"),
-                        help="Path to the working directory (default: /workdir, or the environment variable 'workdir')")
-    parser.add_argument("--inputdir", type=str, default=os.environ.get("inputdir", "/input"),
-                        help="Path to the input dataset (default: /input, or the environment variable 'inputdir')")
-    parser.add_argument("--imagesdir", type=str, default="images",
-                        help="Path to the images, relative to --inputdir (default: /input/images)")
-    parser.add_argument("--labelsdir", type=str, default="picai_labels",
-                        help="Path to the labels, relative to --inputdir (root of picai_labels) (default: /input/picai_labels)")
-    parser.add_argument("--spacing", type=float, nargs="+", required=False,
-                        help="Spacing to preprocess images to. Default: keep as-is.")
-    parser.add_argument("--matrix_size", type=int, nargs="+", required=False,
-                        help="Matrix size to preprocess images to. Default: keep as-is.")
+    parser.add_argument("--workdir", type=str, default=os.environ.get("workdir", "/workdir"))
+    parser.add_argument("--inputdir", type=str, default=os.environ.get("inputdir", "/input"))
+    parser.add_argument("--imagesdir", type=str, default="images")
+    parser.add_argument("--labelsdir", type=str, default="picai_labels")
+    parser.add_argument("--mode", type=str, choices=["b0", "b1"], required=True,
+                        help="Preprocessing baseline: b0 (matrix_size only) or b1 (resample only)")
     parser.add_argument("--preprocessing_kwargs", type=str, required=False,
-                        help='Preprocessing kwargs to pass to the MHA2nnUNetConverter. " + \
-                            "E.g.: `{"crop_only": true}`. Must be valid json.')
-    parser.add_argument("--splits", type=str, default="picai_pub_nnunet",
-                        help="Splits to save for cross-validation. Available: picai_pub_nnunet, picai_pubpriv_nnunet.")
-    parser.add_argument("--task", type=str, default="Task2201_picai_baseline",
-                        help="Task name (default: Task2201_picai_baseline)")
-    try:
-        args = parser.parse_args()
-    except Exception as e:
-        print(f"Parsing all arguments failed: {e}")
-        print("Retrying with only the known arguments...")
-        args, _ = parser.parse_known_args()
+                        help='Extra kwargs for MHA2nnUNetConverter as JSON, e.g. {"crop_only": true}')
+    parser.add_argument("--splits", type=str, default="picai_pub_nnunet")
+    args = parser.parse_args()
+
+    if args.mode == "b0":
+        task = "Task2204_picai_b0"
+        spacing, matrix_size = None, [20, 256, 256]
+    else:  # b1
+        task = "Task2205_picai_b1"
+        spacing, matrix_size = [3.0, 0.5, 0.5], None
 
     prepare_data(
         workdir=args.workdir,
         inputdir=args.inputdir,
         imagesdir=args.imagesdir,
         labelsdir=args.labelsdir,
-        spacing=args.spacing,
-        matrix_size=args.matrix_size,
+        spacing=spacing,
+        matrix_size=matrix_size,
         preprocessing_kwargs=args.preprocessing_kwargs,
         splits=args.splits,
-        task=args.task,
+        task=task,
     )
     print("Finished.")
